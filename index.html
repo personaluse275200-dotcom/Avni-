@@ -36,7 +36,7 @@ function getKey(){
     k = (prompt("Apni Gemini API key daaliye") || "").trim();
     try { localStorage.setItem("key", k); } catch(e){}
   }
-  return k;
+  return k.replace(/[^\x21-\x7E]/g, "");
 }
 
 function show(who, msg){
