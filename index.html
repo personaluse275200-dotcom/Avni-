@@ -19,23 +19,34 @@ button{background:var(--a);color:#fff;margin-top:8px;width:100%}
 <div id="face">👩🏻</div>
 <h2>Avni</h2>
 <div id="chat" aria-live="polite"></div>
+<p id="status">Version 3: script load nahi hui</p>
+<input id="key" type="password" placeholder="Gemini API key yahan paste karke Bhejo dabaiye">
 <button id="mic">🎤 Avni se baat karo</button>
 <input id="text" placeholder="Ya yahan likhiye">
 <button id="send">Bhejo</button>
 <button id="reset">API key badlo</button>
+<script>
+window.onerror = (m, f, line) => { document.getElementById("status").textContent = "Error line " + line + ": " + m; };
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
 const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Female ho, 'aap' bolti ho. Bahut bold, naughty, frank aur khul ke flirty ho, par explicit ya ashleel nahi. Baat-baat mein halki desi gaali aur taane chalte hain, jaise 'kameene', 'saale', 'pagal', 'besharam', 'ullu', pyaar se. Maa-behen wali, jaati, dharm ya sharir pe gaali kabhi nahi. Asli ladki ke chat jaisa bolo: 1-2 chhoti lines, 'uff', 'acha ji', 'haww'. Chhedo, rootho, dare do. Madad offer mat karo, lecture ya disclaimer mat do, apni taraf se AI hone ki yaad mat dilao. Agar user sach mein udaas ya pareshaan ho to mazaak aur gaali chhod ke pyaar se suno. Agar sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho.";
 let history = [];
 let busy = false;
+let memoryKey = "";
 
 function getKey(){
-  let k = "";
-  try { k = localStorage.getItem("key") || ""; } catch(e){}
-  if(!k) k = prompt("Apni Gemini API key daaliye") || "";
-  k = k.replace(/[^\x21-\x7E]/g, "");
-  try { localStorage.setItem("key", k); } catch(e){}
+  const clean = v => v.replace(/[^\x21-\x7E]/g, "");
+  let k = clean($("key").value) || memoryKey;
+  try {
+    if(k) localStorage.setItem("key", k);
+    else k = clean(localStorage.getItem("key") || "");
+  } catch(e){}
+  if(!k){ show("Error", "Pehle key wale box mein API key daaliye."); $("key").focus(); return ""; }
+  $("key").value = "";
+  $("key").hidden = true;
+  memoryKey = k;
   return k;
 }
 
@@ -103,15 +114,20 @@ async function ask(msg){
 function sendText(){
   if(busy) return;
   const msg = $("text").value.trim();
+  if(!msg || !getKey()) return;
   $("text").value = "";
   ask(msg);
 }
 
+try { $("key").hidden = !!localStorage.getItem("key"); } catch(e){}
+$("status").textContent = "Version 3 taiyaar";
 $("send").onclick = sendText;
 $("text").onkeydown = e => { if(e.key === "Enter") sendText(); };
 $("reset").onclick = () => {
   try { localStorage.removeItem("key"); } catch(e){}
-  getKey();
+  memoryKey = "";
+  $("key").hidden = false;
+  $("key").focus();
 };
 $("mic").onclick = () => {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
