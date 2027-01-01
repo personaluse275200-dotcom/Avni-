@@ -62,7 +62,7 @@ function speak(msg){
   if(!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(msg.replace(/\p{Extended_Pictographic}/gu, ""));
-  u.lang = "hi-IN";
+  u.pitch = 1.25; u.rate = 1.05;
   u.onstart = () => $("face").textContent = "👄";
   u.onend = u.onerror = () => $("face").textContent = "👩🏻";
   speechSynthesis.speak(u);
