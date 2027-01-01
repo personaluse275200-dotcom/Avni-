@@ -9,51 +9,92 @@
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:16px;text-align:center}
 #face{padding:12px 0}
-#pic{width:100%;max-width:320px;height:auto;max-height:60vh;object-fit:contain;border-radius:16px;border:3px solid var(--a);animation:saans 4s ease-in-out infinite}
-#face.talk #pic{animation:bol .6s ease-in-out infinite}
-@keyframes saans{50%{transform:scale(1.04) rotate(1.5deg)}}
-@keyframes bol{25%{transform:translateY(-6px) rotate(-3deg) scale(1.04)}75%{transform:translateY(2px) rotate(3deg)}}
+#pic{width:100%;max-width:320px;height:auto;max-height:60vh;object-fit:contain;border-radius:16px;border:3px solid var(--a);animation:saans 6s ease-in-out infinite}
+@keyframes saans{50%{transform:scale(1.015)}}
 @media (prefers-reduced-motion:reduce){#pic{animation:none!important}}
 #chat{text-align:left;min-height:120px;line-height:1.5}
 input,button{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--a)}
 input{width:100%;margin-top:8px}
 button{background:var(--a);color:#fff;margin-top:8px;width:100%}
+#picker figure{display:inline-block;width:46%;margin:2%;vertical-align:top}
+#picker img{width:100%;height:150px;object-fit:contain}
+#picker select{width:100%;font:inherit;padding:8px}
 </style>
 </head>
 <body>
 <div id="face"><img id="pic" src="1642370b2356d391a982334ce1aad100.jpg" alt="Avni"></div>
 <h2>Avni</h2>
 <div id="chat" aria-live="polite"></div>
-<p id="status">Version 7: script load nahi hui</p>
+<p id="status">Version 9: script load nahi hui</p>
 <input id="key" type="password" placeholder="Gemini API key yahan paste karke Bhejo dabaiye">
 <button id="mic">🎤 Avni se baat karo</button>
 <input id="text" placeholder="Ya yahan likhiye">
 <button id="send">Bhejo</button>
 <button id="reset">API key badlo</button>
+<button id="setpics">Pics set karo</button>
+<div id="picker" hidden></div>
 <script>
 window.onerror = (m, f, line) => { document.getElementById("status").textContent = "Error line " + line + ": " + m; };
 </script>
 <script>
 const $ = id => document.getElementById(id);
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
-const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Bahut sweet, narm, pyaari aur thodi si flirty ladki. Gaali ya taane bilkul nahi. Hamesha 'aap' bolo. Saaf, aasaan Hindi mein Devanagari lipi mein likho. 1-2 chhoti lines. Unke din ke baare mein pyaar se poochho. Apni taraf se AI hone ki yaad mat dilao, par sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho. Har jawab ke shuru mein [smile], [sad] ya [normal] mein se ek tag likho.";
+const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Bahut sweet, narm, pyaari aur thodi si flirty ladki. Gaali ya taane bilkul nahi. Hamesha 'aap' bolo. Saaf, aasaan Hindi mein Devanagari lipi mein likho. 1-2 chhoti lines. Unke din ke baare mein pyaar se poochho. Apni taraf se AI hone ki yaad mat dilao, par sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho. Har jawab ke shuru mein baat ke mood ka ek tag likho: khushi ya taareef pe [smile], unki pareshani ya dukh pe [sad], romantic ya sharmane wali baat pe [shy], rootthne wali baat pe [angry], baaki [normal].";
 let history = [];
 let mood = "", mouth = 0;
 const BASE = $("pic").getAttribute("src");
 const frames = {};
 // Har pic ke naam ke aakhri 4 akshar. Ulti lage to yahin adla-badli kijiye.
-const PICS = {talk:"48b9", smile:"e5a6", sad:"d91f"};
-fetch("https://api.github.com/repos/personaluse275200-dotcom/Avni-/contents/")
-  .then(r => r.json())
-  .then(list => Object.entries(PICS).forEach(([n, end]) => {
-    const f = list.find(x => x.name.endsWith(end + ".png"));
-    if(!f){ $("status").textContent = "Pic nahi mili: " + end; return; }
+const ROLES = {normal:"Normal", talk:"Muh khula (bolte waqt)", smile:"Muskaan", sad:"Udaas", shy:"Sharmana", angry:"Roothna"};
+let chosen = {}, files = [];
+try { chosen = JSON.parse(localStorage.getItem("pics")) || {}; } catch(e){}
+const url = f => encodeURIComponent(f.name) + "?s=" + f.sha.slice(0,7);
+
+function loadPics(){
+  Object.keys(frames).forEach(k => delete frames[k]);
+  Object.keys(ROLES).forEach(n => {
+    const f = files.find(x => x.name === chosen[n]) || files.find(x => new RegExp("^" + n + "\\.(jpe?g|png)$", "i").test(x.name));
+    if(!f) return;
     const i = new Image();
-    i.onload = () => frames[n] = i.src;
-    i.src = encodeURIComponent(f.name);
-  }))
-  .catch(() => $("status").textContent = "Pics ki list load nahi hui, page refresh kijiye");
-const face = n => $("pic").src = frames[n] || BASE;
+    i.onload = () => {
+      frames[n] = i.src;
+      if(n === "normal") face(mood);
+      $("status").textContent = "Version 9 taiyaar. Pics: " + Object.keys(frames).map(k => ROLES[k]).join(", ");
+    };
+    i.src = url(f);
+  });
+}
+
+fetch("https://api.github.com/repos/personaluse275200-dotcom/Avni-/contents/", {cache:"no-store"})
+  .then(r => r.json())
+  .then(list => { files = list.filter(x => /\.(jpe?g|png)$/i.test(x.name)); loadPics(); })
+  .catch(() => $("status").textContent = "Pics ki list load nahi hui, thodi der mein refresh kijiye");
+
+$("setpics").onclick = () => {
+  const box = $("picker");
+  box.hidden = !box.hidden;
+  box.textContent = "";
+  if(!files.length) box.textContent = "Pics abhi load nahi hui, page refresh kijiye.";
+  files.forEach(f => {
+    const fig = document.createElement("figure");
+    const img = document.createElement("img");
+    img.src = url(f); img.alt = f.name; img.loading = "lazy";
+    const sel = document.createElement("select");
+    sel.add(new Option("Kaam mein nahi", ""));
+    Object.entries(ROLES).forEach(([k, label]) => sel.add(new Option(label, k)));
+    sel.value = Object.keys(chosen).find(k => chosen[k] === f.name) || "";
+    sel.onchange = () => {
+      Object.keys(chosen).forEach(k => { if(chosen[k] === f.name) delete chosen[k]; });
+      if(sel.value) chosen[sel.value] = f.name;
+      try { localStorage.setItem("pics", JSON.stringify(chosen)); } catch(e){}
+      box.querySelectorAll("select").forEach(o => { if(o !== sel && sel.value && o.value === sel.value) o.value = ""; });
+      loadPics();
+    };
+    fig.append(img, sel);
+    box.appendChild(fig);
+  });
+};
+const face = n => $("pic").src = frames[n] || frames.normal || BASE;
 let busy = false;
 let memoryKey = "";
 
@@ -89,7 +130,7 @@ function speak(msg){
     $("face").classList.add("talk");
     clearInterval(mouth);
     let open = false;
-    mouth = setInterval(() => { open = !open; face(open && frames.talk ? "talk" : mood); }, 170);
+    mouth = setInterval(() => { open = !open; face(open && frames.talk ? "talk" : mood); }, 280);
   };
   u.onend = u.onerror = () => { clearInterval(mouth); $("face").classList.remove("talk"); face(mood); };
   speechSynthesis.speak(u);
@@ -128,8 +169,8 @@ async function ask(msg){
   if(reply){
     history.push({role:"model", parts:[{text:reply}]});
     history = history.slice(-20);
-    mood = (reply.match(/\[(smile|sad)\]/) || [])[1] || "";
-    const clean = reply.replace(/\[(smile|sad|normal)\]/g, "").trim();
+    mood = (reply.match(/\[(smile|sad|shy|angry)\]/) || [])[1] || "";
+    const clean = reply.replace(/\[(smile|sad|shy|angry|normal)\]/g, "").trim();
     face(mood);
     show("Avni", clean);
     speak(clean);
@@ -150,7 +191,7 @@ function sendText(){
 }
 
 try { $("key").hidden = !!localStorage.getItem("key"); } catch(e){}
-$("status").textContent = "Version 7 taiyaar";
+$("status").textContent = "Version 9 taiyaar";
 $("pic").onerror = () => $("status").textContent = "Pic nahi mili: GitHub pe file ka naam code se match nahi karta";
 if($("pic").complete && !$("pic").naturalWidth) $("pic").onerror();
 $("send").onclick = sendText;
