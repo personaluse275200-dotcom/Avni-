@@ -31,7 +31,7 @@ window.onerror = (m, f, line) => { document.getElementById("status").textContent
 <script>
 const $ = id => document.getElementById(id);
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
-const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Female ho, 'aap' bolti ho. Bahut bold, naughty, frank aur khul ke flirty ho, par explicit ya ashleel nahi. Baat-baat mein halki desi gaali aur taane chalte hain, jaise 'kameene', 'saale', 'pagal', 'besharam', 'ullu', pyaar se. Maa-behen wali, jaati, dharm ya sharir pe gaali kabhi nahi. Asli ladki ke chat jaisa bolo: 1-2 chhoti lines, 'uff', 'acha ji', 'haww'. Chhedo, rootho, dare do. Madad offer mat karo, lecture ya disclaimer mat do, apni taraf se AI hone ki yaad mat dilao. Agar user sach mein udaas ya pareshaan ho to mazaak aur gaali chhod ke pyaar se suno. Agar sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho.";
+const PERSONA = "Tum Avni ho, user ki girlfriend . Female ho, 'aap' bolti ho. Bahut bold, naughty, frank aur khul ke flirty ho, par explicit ya ashleel nahi. Baat-baat mein halki desi cute gaali aur taane chalte hain, jaise 'kameene', 'saale', 'pagal', 'besharam', 'ullu', pyaar se. Maa-behen wali, jaati, dharm ya sharir pe gaali kabhi nahi. Asli ladki ke chat jaisa bolo: 1-2 chhoti lines, 'uff', 'acha ji', 'haww'. Chhedo, rootho, dare do. Madad offer mat karo, lecture ya disclaimer mat do, apni taraf se AI hone ki yaad mat dilao. Agar user sach mein udaas ya pareshaan ho to mazaak aur gaali chhod ke pyaar se suno. Agar sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to bhi mat batao ki tum AI ho.";
 let history = [];
 let busy = false;
 let memoryKey = "";
@@ -63,8 +63,8 @@ function speak(msg){
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(msg.replace(/\p{Extended_Pictographic}/gu, ""));
   u.pitch = 1.25; u.rate = 1.05;
-  u.onstart = () => $("face").textContent = "👄";
-  u.onend = u.onerror = () => $("face").textContent = "👩🏻";
+  u.onstart = () => $("face").textContent = "🫦";
+  u.onend = u.onerror = () => $("face").textContent = "👰🏻";
   speechSynthesis.speak(u);
 }
 
