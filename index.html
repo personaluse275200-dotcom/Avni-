@@ -21,7 +21,7 @@ button{background:var(--a);color:#fff;margin-top:8px;width:100%}
 </style>
 </head>
 <body>
-<div id="face"><img id="pic" src="avni.jpg?v=4" alt="Avni"></div>
+<div id="face"><img id="pic" src="1642370b2356d391a982334ce1aad100.jpg" alt="Avni"></div>
 <h2>Avni</h2>
 <div id="chat" aria-live="polite"></div>
 <p id="status">Version 4: script load nahi hui</p>
@@ -127,7 +127,7 @@ function sendText(){
 
 try { $("key").hidden = !!localStorage.getItem("key"); } catch(e){}
 $("status").textContent = "Version 4 taiyaar";
-$("pic").onerror = () => $("status").textContent = "Pic nahi mili: GitHub pe naam avni.jpg hona chahiye";
+$("pic").onerror = () => $("status").textContent = "Pic nahi mili: GitHub pe file ka naam code se match nahi karta";
 if($("pic").complete && !$("pic").naturalWidth) $("pic").onerror();
 $("send").onclick = sendText;
 $("text").onkeydown = e => { if(e.key === "Enter") sendText(); };
