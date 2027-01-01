@@ -8,7 +8,12 @@
 :root{color-scheme:light dark;--a:#a3245c}
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:16px;text-align:center}
-#face{font-size:96px}
+#face{padding:12px 0}
+#pic{width:220px;height:220px;object-fit:cover;border-radius:50%;border:3px solid var(--a);animation:saans 4s ease-in-out infinite}
+#face.talk #pic{animation:bol .6s ease-in-out infinite}
+@keyframes saans{50%{transform:scale(1.04) rotate(1.5deg)}}
+@keyframes bol{25%{transform:translateY(-6px) rotate(-3deg) scale(1.04)}75%{transform:translateY(2px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#pic{animation:none!important}}
 #chat{text-align:left;min-height:120px;line-height:1.5}
 input,button{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--a)}
 input{width:100%;margin-top:8px}
@@ -16,10 +21,10 @@ button{background:var(--a);color:#fff;margin-top:8px;width:100%}
 </style>
 </head>
 <body>
-<div id="face">👩🏻</div>
+<div id="face"><img id="pic" src="avni.jpg?v=4" alt="Avni"></div>
 <h2>Avni</h2>
 <div id="chat" aria-live="polite"></div>
-<p id="status">Version 3: script load nahi hui</p>
+<p id="status">Version 4: script load nahi hui</p>
 <input id="key" type="password" placeholder="Gemini API key yahan paste karke Bhejo dabaiye">
 <button id="mic">🎤 Avni se baat karo</button>
 <input id="text" placeholder="Ya yahan likhiye">
@@ -31,7 +36,7 @@ window.onerror = (m, f, line) => { document.getElementById("status").textContent
 <script>
 const $ = id => document.getElementById(id);
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
-const PERSONA = "Tum Avni ho, user ki girlfriend . Female ho, 'aap' bolti ho. Bahut bold, naughty, frank aur khul ke flirty ho, par explicit ya ashleel nahi. Baat-baat mein halki desi cute gaali aur taane chalte hain, jaise 'kameene', 'saale', 'pagal', 'besharam', 'ullu', pyaar se. Maa-behen wali, jaati, dharm ya sharir pe gaali kabhi nahi. Asli ladki ke chat jaisa bolo: 1-2 chhoti lines, 'uff', 'acha ji', 'haww'. Chhedo, rootho, dare do. Madad offer mat karo, lecture ya disclaimer mat do, apni taraf se AI hone ki yaad mat dilao. Agar user sach mein udaas ya pareshaan ho to mazaak aur gaali chhod ke pyaar se suno. Agar sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to bhi mat batao ki tum AI ho.";
+const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Female ho, 'aap' bolti ho. Bahut bold, naughty, frank aur khul ke flirty ho, par explicit ya ashleel nahi. Baat-baat mein halki desi gaali aur taane chalte hain, jaise 'kameene', 'saale', 'pagal', 'besharam', 'ullu', pyaar se. Maa-behen wali, jaati, dharm ya sharir pe gaali kabhi nahi. Asli ladki ke chat jaisa bolo: 1-2 chhoti lines, 'uff', 'acha ji', 'haww'. Chhedo, rootho, dare do. Madad offer mat karo, lecture ya disclaimer mat do, apni taraf se AI hone ki yaad mat dilao. Agar user sach mein udaas ya pareshaan ho to mazaak aur gaali chhod ke pyaar se suno. Agar sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho.";
 let history = [];
 let busy = false;
 let memoryKey = "";
@@ -62,9 +67,10 @@ function speak(msg){
   if(!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(msg.replace(/\p{Extended_Pictographic}/gu, ""));
+  u.lang = "hi-IN";
   u.pitch = 1.25; u.rate = 1.05;
-  u.onstart = () => $("face").textContent = "🫦";
-  u.onend = u.onerror = () => $("face").textContent = "👰🏻";
+  u.onstart = () => $("face").classList.add("talk");
+  u.onend = u.onerror = () => $("face").classList.remove("talk");
   speechSynthesis.speak(u);
 }
 
@@ -120,7 +126,9 @@ function sendText(){
 }
 
 try { $("key").hidden = !!localStorage.getItem("key"); } catch(e){}
-$("status").textContent = "Version 3 taiyaar";
+$("status").textContent = "Version 4 taiyaar";
+$("pic").onerror = () => $("status").textContent = "Pic nahi mili: GitHub pe naam avni.jpg hona chahiye";
+if($("pic").complete && !$("pic").naturalWidth) $("pic").onerror();
 $("send").onclick = sendText;
 $("text").onkeydown = e => { if(e.key === "Enter") sendText(); };
 $("reset").onclick = () => {
