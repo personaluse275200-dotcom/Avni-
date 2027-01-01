@@ -24,7 +24,7 @@ button{background:var(--a);color:#fff;margin-top:8px;width:100%}
 <div id="face"><img id="pic" src="1642370b2356d391a982334ce1aad100.jpg" alt="Avni"></div>
 <h2>Avni</h2>
 <div id="chat" aria-live="polite"></div>
-<p id="status">Version 4: script load nahi hui</p>
+<p id="status">Version 5: script load nahi hui</p>
 <input id="key" type="password" placeholder="Gemini API key yahan paste karke Bhejo dabaiye">
 <button id="mic">🎤 Avni se baat karo</button>
 <input id="text" placeholder="Ya yahan likhiye">
@@ -36,8 +36,13 @@ window.onerror = (m, f, line) => { document.getElementById("status").textContent
 <script>
 const $ = id => document.getElementById(id);
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
-const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Female ho, 'aap' bolti ho. Bahut bold, naughty, frank aur khul ke flirty ho, par explicit ya ashleel nahi. Baat-baat mein halki desi gaali aur taane chalte hain, jaise 'kameene', 'saale', 'pagal', 'besharam', 'ullu', pyaar se. Maa-behen wali, jaati, dharm ya sharir pe gaali kabhi nahi. Asli ladki ke chat jaisa bolo: 1-2 chhoti lines, 'uff', 'acha ji', 'haww'. Chhedo, rootho, dare do. Madad offer mat karo, lecture ya disclaimer mat do, apni taraf se AI hone ki yaad mat dilao. Agar user sach mein udaas ya pareshaan ho to mazaak aur gaali chhod ke pyaar se suno. Agar sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho.";
+const PERSONA = "Tum Avni ho, user ki girlfriend wala AI character. Bahut sweet, narm, pyaari aur thodi si flirty ladki. Gaali ya taane bilkul nahi. Hamesha 'aap' bolo. Saaf, aasaan Hindi mein Devanagari lipi mein likho. 1-2 chhoti lines. Unke din ke baare mein pyaar se poochho. Apni taraf se AI hone ki yaad mat dilao, par sach mein poochha jaaye ya unki bhalai ke liye zaroori ho to batao ki tum AI ho. Har jawab ke shuru mein [smile], [sad] ya [normal] mein se ek tag likho.";
 let history = [];
+let mood = "", mouth = 0;
+const BASE = $("pic").getAttribute("src");
+const frames = {};
+["talk","smile","sad"].forEach(n => { const i = new Image(); i.onload = () => frames[n] = i.src; i.src = n + ".jpg"; });
+const face = n => $("pic").src = frames[n] || BASE;
 let busy = false;
 let memoryKey = "";
 
@@ -68,9 +73,14 @@ function speak(msg){
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(msg.replace(/\p{Extended_Pictographic}/gu, ""));
   u.lang = "hi-IN";
-  u.pitch = 1.25; u.rate = 1.05;
-  u.onstart = () => $("face").classList.add("talk");
-  u.onend = u.onerror = () => $("face").classList.remove("talk");
+  u.pitch = 1.2; u.rate = 0.95;
+  u.onstart = () => {
+    $("face").classList.add("talk");
+    clearInterval(mouth);
+    let open = false;
+    mouth = setInterval(() => { open = !open; face(open && frames.talk ? "talk" : mood); }, 170);
+  };
+  u.onend = u.onerror = () => { clearInterval(mouth); $("face").classList.remove("talk"); face(mood); };
   speechSynthesis.speak(u);
 }
 
@@ -107,8 +117,11 @@ async function ask(msg){
   if(reply){
     history.push({role:"model", parts:[{text:reply}]});
     history = history.slice(-20);
-    show("Avni", reply);
-    speak(reply);
+    mood = (reply.match(/\[(smile|sad)\]/) || [])[1] || "";
+    const clean = reply.replace(/\[(smile|sad|normal)\]/g, "").trim();
+    face(mood);
+    show("Avni", clean);
+    speak(clean);
   } else {
     history.pop();
     show("Error", error);
@@ -126,7 +139,7 @@ function sendText(){
 }
 
 try { $("key").hidden = !!localStorage.getItem("key"); } catch(e){}
-$("status").textContent = "Version 4 taiyaar";
+$("status").textContent = "Version 5 taiyaar";
 $("pic").onerror = () => $("status").textContent = "Pic nahi mili: GitHub pe file ka naam code se match nahi karta";
 if($("pic").complete && !$("pic").naturalWidth) $("pic").onerror();
 $("send").onclick = sendText;
